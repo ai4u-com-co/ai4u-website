@@ -7,3 +7,18 @@
 .a4-case-body { display: grid; gap: 14px; align-content: start; }
 .a4-case-body p { margin: 0; max-width: 56ch; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.35; }
 @media (max-width: 900px) { .a4-case { grid-template-columns: minmax(0, 1fr); } }
+
+/* Laboratorio: piezas de arte generativo en vivo. Prefijo a4-lab- */
+.a4-lab-title { margin-top: 14px; }
+.a4-lab-lead { margin: 19px 0 0; max-width: 56ch; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.35; }
+.a4-lab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); margin-top: clamp(28px, 4vw, 48px); }
+.a4-lab-pieza { display: grid; gap: 19px; align-content: start; min-width: 0; }
+.a4-lab-media { position: relative; margin: 0; border-radius: 10px; overflow: hidden; background: var(--a4-paper); aspect-ratio: 4 / 3; }
+.a4-lab-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.a4-lab-play { position: absolute; right: 12px; bottom: 12px; background: var(--a4-canvas); }
+.a4-lab-play:hover { background: var(--a4-ink); color: var(--a4-canvas); }
+.a4-lab-texto { display: grid; gap: 12px; align-content: start; }
+.a4-lab-bajada { margin: 0; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.35; }
+.a4-lab-hace { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: 16px; line-height: 1.45; }
+.a4-lab-con { color: var(--a4-ink); }
+@media (max-width: 900px) { .a4-lab { grid-template-columns: minmax(0, 1fr); } }

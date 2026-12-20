@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/shared/ui/atoms';
 import { getRelatedLinks } from '../data/internalLinkingStrategy';
 import { CASES } from '../data/cases';
+import { LABORATORIO } from '../data/laboratorio';
+import VideoPieza from '../components/laboratorio/VideoPieza';
 import { ROUTES, APP_CONFIG } from '../utils/constants';
 import { scrollToTop } from '../utils/helpers';
 import '../styles/site-v2.css';
@@ -39,6 +41,30 @@ const Portfolio = () => {
                 {c.website && (
                   <a className="a4-ghost" href={c.website} target="_blank" rel="noopener noreferrer" style={{ justifySelf: 'start' }}>Visitar sitio →</a>
                 )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="a4-section a4-wrap" aria-labelledby="laboratorio" id="laboratorio-seccion">
+        <p className="a4-cap">Laboratorio · arte generativo</p>
+        <h2 className="a4-h-sm a4-lab-title" id="laboratorio">Piezas en vivo</h2>
+        <p className="a4-lab-lead">
+          Fuera de las empresas también exploramos imágenes que reaccionan en tiempo real a la música, a la cámara y a quien
+          las mira. Las hacemos en TouchDesigner.
+        </p>
+        <div className="a4-lab">
+          {LABORATORIO.map(p => (
+            <article className="a4-lab-pieza" key={p.id} id={p.id}>
+              <VideoPieza src={p.video} poster={p.poster} alt={p.alt} nombre={p.nombre} />
+              <div className="a4-lab-texto">
+                <h3 className="a4-sub">{p.nombre}</h3>
+                <p className="a4-lab-bajada">{p.bajada}</p>
+                <ul className="a4-lab-hace">
+                  {p.hace.map(h => <li key={h}>{h}</li>)}
+                </ul>
+                <p className="a4-cap a4-lab-con">{p.con.join(' · ')}</p>
               </div>
             </article>
           ))}
