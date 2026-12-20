@@ -30,6 +30,8 @@ const headerCsp = () => {
   const cfg = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'));
   const values: string[] = [];
   for (const rule of cfg.headers ?? []) {
+    // Las experiencias de /laboratorio no cargan el píxel y tienen su propia CSP (ver laboratorio.test.ts).
+    if (String(rule.source).startsWith('/laboratorio/')) continue;
     for (const h of rule.headers ?? []) {
       if (h.key.toLowerCase() === 'content-security-policy') values.push(h.value);
     }
