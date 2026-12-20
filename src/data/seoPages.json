@@ -66,7 +66,7 @@
     "path": "/portafolio",
     "name": "Casos",
     "title": "Casos: empresas que trabajan con agentes de IA | Ai4U",
-    "description": "Empresas de manufactura, contenido, hospitalidad y salud que ya trabajan con agentes de IA de Ai4U: pedidos, cartera y atención a cualquier hora.",
+    "description": "Empresas de manufactura, contenido, hospitalidad y salud que trabajan con agentes de IA de Ai4U, y nuestras piezas de arte generativo en vivo en TouchDesigner.",
     "type": "CollectionPage",
     "priority": 0.7,
     "sitemap": true
