@@ -65,6 +65,12 @@ const Portfolio = () => {
                   {p.hace.map(h => <li key={h}>{h}</li>)}
                 </ul>
                 <p className="a4-cap a4-lab-con">{p.con.join(' · ')}</p>
+                {p.experiencia && (
+                  <div className="a4-lab-entrar">
+                    <a className="a4-pill" href={p.experiencia.ruta}>Entrar a {p.nombre} →</a>
+                    <p className="a4-sm">{p.experiencia.permisos}</p>
+                  </div>
+                )}
               </div>
             </article>
           ))}

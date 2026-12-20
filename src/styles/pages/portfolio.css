@@ -22,3 +22,5 @@
 .a4-lab-hace { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: 16px; line-height: 1.45; }
 .a4-lab-con { color: var(--a4-ink); }
 @media (max-width: 900px) { .a4-lab { grid-template-columns: minmax(0, 1fr); } }
+.a4-lab-entrar { display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
+.a4-lab-entrar .a4-sm { max-width: 46ch; color: var(--a4-ink); }

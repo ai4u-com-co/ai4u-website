@@ -14,6 +14,12 @@ export interface PiezaLab {
   poster: string;
   /** Texto alternativo del video: lo que se ve. */
   alt: string;
+  /** La pieza viva en el navegador (public/laboratorio/<id>/), si ya existe. */
+  experiencia?: {
+    ruta: string;
+    /** Qué permiso pide y qué pasa con lo que capta, en una frase. */
+    permisos: string;
+  };
 }
 
 export const LABORATORIO: PiezaLab[] = [
@@ -29,6 +35,10 @@ export const LABORATORIO: PiezaLab[] = [
     con: ['TouchDesigner', 'GLSL', 'Python', 'Web Audio'],
     video: '/assets/portafolio/ojala.mp4',
     poster: '/assets/portafolio/ojala.webp',
+    experiencia: {
+      ruta: '/laboratorio/ojala',
+      permisos: 'Te pedirá el micrófono para oír la música del lugar, o puedes poner una canción tuya. Nada se graba ni se envía.',
+    },
     alt: 'Pintura en acuarela de un monje y un personaje con cuernos y campanas sentados bajo un árbol, con una consola de DJ entre los dos. Unas notas doradas suben entre ellos y un sol dorado baja, se oculta y vuelve a salir al ritmo de la música.',
   },
   {

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="/laboratorio/ojala/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ojalá</title>
+<meta name="description" content="La portada de «ojalá», viva: se mueve con la música.">
+<meta name="theme-color" content="#f1ede6">
+<link rel="icon" href="icono.png">
+<link rel="preload" href="capas/limpio.webp" as="image">
+<style>
+:root { --tinta: #181615; --papel: #f1ede6; --noche: 0%; --carga: 0; --suelo: 50vh; --texto: color-mix(in srgb, var(--papel) var(--noche), var(--tinta)); color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--papel); }
+body { font: 400 1rem/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: var(--texto); -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease-out; touch-action: none; }
+.lista canvas { opacity: 1; }
+main { position: fixed; left: max(3.4vw, 20px, env(safe-area-inset-left)); bottom: max(5.5vh, 20px, env(safe-area-inset-bottom)); width: min(27vw, 340px); min-width: 190px; display: flex; flex-direction: column; gap: clamp(14px, 4vh, 36px); pointer-events: none; }
+main button, main label, main a { pointer-events: auto; }
+h1 { width: clamp(84px, 7.4vw, 150px); aspect-ratio: 82 / 37; background: currentColor; -webkit-mask: url(nombre.png) center / contain no-repeat; mask: url(nombre.png) center / contain no-repeat; mask-mode: luminance; font-size: 0; }
+button, label.boton, a.boton { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; cursor: pointer; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+button:hover, label.boton:hover, a.boton:hover { text-decoration-color: currentColor; }
+:focus-visible, input:focus-visible + label.boton { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 3px; }
+#escuchar { gap: 16px; font-size: 1.35rem; font-weight: 600; text-decoration: none; padding: 0; }
+#escuchar svg { width: clamp(60px, 12vh, 84px); flex: none; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+#escuchar:hover svg { transform: rotate(28deg); }
+.otras { display: flex; flex-wrap: wrap; column-gap: 22px; }
+#nota, #aviso { font-size: .9rem; max-width: 34ch; overflow-wrap: anywhere; }
+#aviso:empty { display: none; }
+#aviso { font-weight: 600; }
+#archivo { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#vivo { display: none; gap: 4px; transition: opacity .6s; }
+.viva #vivo { display: grid; }
+.viva #inicio { display: none; }
+#estado { font-size: .9rem; display: grid; gap: 8px; }
+.barra { width: 120px; height: 3px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.barra i { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .12s linear; }
+.sorda #oyendo { font-weight: 600; }
+#inicio { display: grid; gap: 8px; opacity: 0; transition: opacity .8s .5s; }
+.lista #inicio { opacity: 1; }
+#carga { position: fixed; left: 50%; top: 50%; width: 140px; height: 2px; margin-left: -70px; background: color-mix(in srgb, currentColor 18%, transparent); transition: opacity .4s; }
+#carga::after { content: ""; display: block; height: 100%; background: currentColor; transform: scaleX(var(--carga)); transform-origin: left; transition: transform .3s; }
+.lista #carga, .fallo #carga { opacity: 0; }
+.sola:not(.parada):not(.sorda) #vivo:not(:focus-within) { opacity: 0; }
+.sola:not(.parada).viva canvas { cursor: none; }
+.parada main { left: 24px; right: 24px; width: auto; bottom: auto; top: calc(var(--suelo) + 8px); gap: clamp(10px, 2.4vh, 24px); }
+.parada h1 { order: -1; width: clamp(120px, 34vw, 200px); }
+/* El panel se abre sobre el papel: los personajes se siguen viendo mientras se mueve algo. */
+#panel { position: fixed; inset: 0 auto 0 0; width: clamp(300px, 29vw, 400px); padding: 0 max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); overflow-y: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--tinta) var(--noche), var(--papel)); border-right: 1px solid color-mix(in srgb, currentColor 22%, transparent); visibility: hidden; transform: translateX(-100%); transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
+.abierta #panel { visibility: visible; transform: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.abierta main { visibility: hidden; }
+.parada #panel { inset: calc(var(--suelo) + 6px) 0 0 0; width: auto; border-right: 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); transform: translateY(100%); }
+.parada.abierta #panel { transform: none; }
+#panel header { position: sticky; top: 0; z-index: 1; background: inherit; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 14px 0 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+#panel h2 { font-size: 1.35rem; font-weight: 600; }
+#panel header p { grid-column: 1 / -1; font-size: .85rem; }
+#panel header span { margin-left: 10px; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+#panel header .si { animation: golpe .4s ease-out; }
+@keyframes golpe { from { border-color: currentColor; } to { border-color: transparent; } }
+#cerrar { width: 44px; justify-content: flex-end; }
+#panel details { border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+#panel summary { padding: 14px 0; font-size: 1.08rem; font-weight: 600; cursor: pointer; }
+#panel details > p, .control p { font-size: .86rem; line-height: 1.4; opacity: .82; }
+#panel details[open] { padding-bottom: 16px; }
+#panel h3 { font-size: .95rem; font-weight: 600; margin: 14px 0 2px; }
+.fila { display: flex; flex-wrap: wrap; column-gap: 18px; }
+#panel [aria-pressed=true] { font-weight: 700; text-decoration-thickness: 3px; text-decoration-color: currentColor; }
+.control { padding-top: 18px; }
+.arriba { display: flex; align-items: center; gap: 14px; min-height: 32px; }
+.arriba label { flex: 1; font-weight: 600; }
+.arriba button { min-height: 32px; padding: 4px 0; font-size: .86rem; }
+.arriba output { font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: right; }
+.control input { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--texto); cursor: pointer; touch-action: pan-y; }
+.puntas { display: flex; justify-content: space-between; gap: 12px; font-size: .8rem; }
+.interruptor { display: flex; gap: 12px; padding: 12px 0 0; cursor: pointer; }
+.interruptor input { width: 22px; height: 22px; flex: none; accent-color: var(--texto); }
+.interruptor b { font-weight: 600; } .interruptor small { display: block; font-size: .86rem; opacity: .82; }
+.sin-nombre h1 { visibility: hidden; }
+[hidden] { display: none !important; }
+#fijo { display: none; }
+.fallo #fijo { display: grid; place-content: center; justify-items: center; gap: 20px; position: fixed; inset: 0; padding: 24px; text-align: center; }
+.fallo #fijo img { max-width: 100%; max-height: 74vh; }
+.fallo main { display: none; }
+@media (max-height: 430px) { #nota { display: none; } main { gap: 10px; } .otras button, .otras label.boton { padding: 4px 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<canvas id="lienzo" role="img" aria-label="Portada de ojalá: un monje de tinta negra y un kukeri con campanas tocan discos bajo un árbol, con medio sol dorado en el horizonte"></canvas>
+<div id="carga" aria-hidden="true"></div>
+<main>
+  <section id="inicio">
+    <button id="escuchar" type="button">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="currentColor"/><g fill="none" stroke="#c99a52" stroke-width=".8" opacity=".55"><circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="31"/><circle cx="42" cy="42" r="26"/></g><circle cx="42" cy="42" r="19" fill="#cb954c"/><g fill="none" stroke="#181615" stroke-width="2.2" stroke-linecap="round"><rect x="38.4" y="30" width="7.2" height="13.5" rx="3.6" fill="#181615" stroke="none"/><path d="M34.6 40.5a7.4 7.4 0 0 0 14.8 0M42 48v4.6"/></g></svg>
+      Escuchar la música
+    </button>
+    <p id="nota">Pon música cerca y la portada baila con ella. La oye por el micrófono: no se graba ni se envía.</p>
+    <div class="otras">
+      <button id="seguir" type="button" hidden>Seguir con mi canción</button>
+      <span><input id="archivo" type="file" accept="audio/*"><label class="boton" for="archivo">Poner una canción mía</label></span>
+      <button class="controles" type="button" aria-expanded="false" aria-controls="panel">Controles</button>
+      <a class="boton" href="/portafolio#ojala">Volver a Ai4U</a>
+    </div>
+    <p id="aviso" role="status"></p>
+  </section>
+  <section id="vivo" aria-label="Mientras suena">
+    <p id="estado"><span id="oyendo" role="status"></span><span class="barra" aria-hidden="true"><i id="nivel"></i></span></p>
+    <div class="otras">
+      <button class="controles" type="button" aria-expanded="false" aria-controls="panel">Controles</button>
+      <button type="button" id="pausa">Pausar</button>
+      <button type="button" id="pantalla">Pantalla completa</button>
+    </div>
+  </section>
+  <h1>ojalá</h1>
+</main>
+<aside id="panel" aria-label="Controles" inert>
+  <header>
+    <h2>Controles</h2>
+    <button id="cerrar" type="button" aria-label="Cerrar los controles"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p>Lo que oye: <span id="oye-bombo">Bombo</span> <span id="oye-caja">Palma</span> <span id="oye-platillo">Platillo</span></p>
+  </header>
+  <div id="ajustes"></div>
+</aside>
+<div id="fijo"><img src="data:," data-src="portada.jpg" alt="Portada de ojalá"><p>Este navegador no puede mover la portada. Ábrela en uno más reciente.</p></div>
+<noscript><p style="position:fixed;inset:auto 24px 24px">Para ver la portada en movimiento hace falta JavaScript.</p></noscript>
+<audio id="musica" loop></audio>
+<script type="module" src="app.js"></script>
+</body>
+</html>

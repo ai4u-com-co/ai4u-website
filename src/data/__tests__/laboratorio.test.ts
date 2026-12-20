@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { LABORATORIO } from '../laboratorio';
 
@@ -23,5 +23,48 @@ describe('laboratorio (piezas en vivo del portafolio)', () => {
     expect(p.alt.length).toBeGreaterThan(60);
     expect(p.hace.length).toBeGreaterThanOrEqual(2);
     expect(p.con).toContain('TouchDesigner');
+  });
+});
+
+describe('laboratorio: experiencias vivas en /laboratorio', () => {
+  const vercel = JSON.parse(readFileSync(join(__dirname, '../../../vercel.json'), 'utf8'));
+  const reglas = vercel.headers as { source: string; headers: { key: string; value: string }[] }[];
+  const cabecera = (source: string, key: string) =>
+    reglas.find(r => r.source === source)?.headers.find(h => h.key.toLowerCase() === key.toLowerCase())?.value ?? '';
+  const conExperiencia = LABORATORIO.filter(p => p.experiencia);
+
+  it('Ojalá ya tiene experiencia viva', () => {
+    expect(conExperiencia.map(p => p.id)).toContain('ojala');
+  });
+
+  it.each(conExperiencia)('$nombre: su página existe, funciona sin barra final y no sale en buscadores', p => {
+    const ruta = p.experiencia!.ruta;
+    expect(ruta).toMatch(/^\/laboratorio\/[a-z0-9-]+$/);
+    const html = readFileSync(publico(ruta + '/index.html'), 'utf8');
+    expect(html).toContain(`<base href="${ruta}/">`);
+    expect(html).toMatch(/<meta name="robots" content="noindex/);
+    expect(html).toContain('href="/portafolio');
+    expect(p.experiencia!.permisos.length).toBeGreaterThan(30);
+  });
+
+  it.each(conExperiencia)('$nombre: no carga nada de otros dominios (la CSP solo deja \'self\')', p => {
+    const dir = publico(p.experiencia!.ruta);
+    for (const f of readdirSync(dir).filter(f => /\.(html|js|mjs|css|glsl)$/.test(f))) {
+      const txt = readFileSync(join(dir, f), 'utf8');
+      expect(txt, f).not.toMatch(/(src|href)\s*=\s*["']https?:\/\//);
+      expect(txt, f).not.toMatch(/(import|fetch)\s*\(?\s*["']https?:\/\//);
+    }
+  });
+
+  it('la regla general del sitio no se aplica a /laboratorio y el laboratorio tiene la suya', () => {
+    expect(reglas.some(r => r.source === '/((?!assets/|fonts/|laboratorio/).*)')).toBe(true);
+    const csp = cabecera('/laboratorio/(.*)', 'Content-Security-Policy');
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(csp).toMatch(/media-src 'self' blob: mediastream:/);
+    expect(csp).not.toMatch(/(^|\s)'unsafe-eval'/);
+    const permisos = cabecera('/laboratorio/(.*)', 'Permissions-Policy');
+    expect(permisos).toContain('camera=(self)');
+    expect(permisos).toContain('microphone=(self)');
+    expect(cabecera('/laboratorio/(.*)', 'X-Robots-Tag')).toBe('noindex');
   });
 });
