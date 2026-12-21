@@ -54,9 +54,9 @@ function errorCamara(err) {
   const textos = {
     NotAllowedError: 'Falta el permiso de la cámara. Dale permiso a esta página en los ajustes del navegador y toca otra vez.',
     SecurityError: 'Falta el permiso de la cámara. Dale permiso a esta página en los ajustes del navegador y toca otra vez.',
-    NotFoundError: 'Este aparato no tiene cámara. El fantasma sigue aquí: puedes ponerle música.',
-    OverconstrainedError: 'Este aparato no tiene una cámara que sirva. El fantasma sigue aquí: puedes ponerle música.',
-    NotReadableError: 'Otra aplicación está usando la cámara. Ciérrala y toca otra vez. Mientras tanto, puedes ponerle música.',
+    NotFoundError: 'Este aparato no tiene cámara. El fantasma sigue aquí: toca «Que escuche la música» y baila.',
+    OverconstrainedError: 'Este aparato no tiene una cámara que sirva. El fantasma sigue aquí: toca «Que escuche la música» y baila.',
+    NotReadableError: 'Otra aplicación está usando la cámara. Ciérrala y toca otra vez. Mientras tanto, puede bailar con la música que suene cerca.',
     NotSupportedError: 'Este navegador no deja usar la cámara. Abre el enlace en Chrome, Safari o Firefox.',
     Carga: 'No se pudieron cargar los ojos del fantasma. Revisa la conexión y toca otra vez.',
   };
@@ -150,9 +150,7 @@ $('camara').onclick = async () => {
 // --- El oído: el micrófono ---------------------------------------------------------------------------------------
 let sonido = null, oido = null, micro = null, oreja = null, oyo = null, faltaOir = 0, sinMusica = 0;
 const muestras = new Float32Array(2048);
-const musica = $('musica');
-let cable = null, direccion = null;                          // la canción propia: su entrada al sonido y su dirección en el aparato
-const oyendo = () => micro !== null || !musica.paused;
+const oyendo = () => micro !== null;
 async function escuchar() {
   if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('sin micrófono'), { name: 'NotSupportedError' });
   sonido ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -161,7 +159,6 @@ async function escuchar() {
   const nuevo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   await encendido;
   if (sonido.state !== 'running') await sonido.resume();
-  quitar();
   micro = nuevo;
   oido = new Oido(sonido.sampleRate);
   micro.getAudioTracks()[0].onended = () => { if (micro === nuevo) { callar(); aviso('El micrófono se apagó. Toca «Que escuche la música» para seguir.'); } };
@@ -178,53 +175,8 @@ function callar() {
   micro = null; oreja = null; oyo = null;
   $('oir').textContent = 'Que escuche la música';
 }
-
-// Una canción del aparato, sin micrófono: suena por los parlantes y el fantasma la oye por dentro.
-async function poner(archivo) {
-  sonido ??= new (window.AudioContext || window.webkitAudioContext)();
-  const encendido = sonido.state === 'running' ? null : sonido.resume();
-  if (micro) callar();
-  if (direccion) URL.revokeObjectURL(direccion);
-  musica.src = direccion = URL.createObjectURL(archivo);
-  cable ??= sonido.createMediaElementSource(musica);
-  cable.disconnect();
-  oido = new Oido(sonido.sampleRate);
-  oreja = sonido.createAnalyser(); oreja.fftSize = 2048;
-  cable.connect(oreja); cable.connect(sonido.destination);
-  sinMusica = 0;
-  $('seguir').hidden = false;
-  await musica.play();
-  await encendido;
-  aviso('');
-}
-function quitar() {
-  if (!direccion) return;
-  musica.pause(); musica.removeAttribute('src'); musica.load();
-  URL.revokeObjectURL(direccion); direccion = null;
-  cable.disconnect();
-  oreja = null; oyo = null;
-  $('seguir').hidden = true;
-}
-for (const e of ['play', 'pause']) musica.addEventListener(e, () => { $('seguir').textContent = musica.paused ? 'Seguir con mi canción' : 'Pausar mi canción'; });
-function errorCancion(err) {
-  console.warn(err);
-  if (err.name === 'AbortError') return;                     // eligió otra antes de que esta sonara
-  if (err.name === 'NotAllowedError') { aviso('Tu canción está lista: toca «Seguir con mi canción».'); return; }
-  quitar();
-  aviso('Este archivo no se puede reproducir aquí. Prueba con un mp3.');
-}
-$('archivo').onchange = ev => {
-  const a = ev.target.files[0];
-  ev.target.value = '';                                       // para poder elegir otra vez la misma
-  if (a) poner(a).catch(errorCancion);
-};
-$('seguir').onclick = () => {
-  if (!musica.paused) { musica.pause(); return; }
-  sonido.resume();
-  musica.play().then(() => aviso('')).catch(errorCancion);
-};
 $('oir').onclick = () => {
-  if (micro) { callar(); aviso(''); return; }
+  if (oyendo()) { callar(); aviso(''); return; }
   escuchar().catch(err => {
     console.warn(err);
     aviso({
@@ -276,7 +228,7 @@ function cuadro(ms) {
     faltaOir = 0;
   }
   pista = encendida && sinNadie > 4 ? 'No te veo. Ponte frente a la cámara, con luz de frente.'
-    : micro && sinMusica > 6 ? 'No oigo música. Súbele el volumen, acerca este aparato al parlante o pon una canción tuya.' : '';
+    : oreja && sinMusica > 6 ? 'No oigo música. Súbele el volumen o acerca este aparato al parlante.' : '';
   mostrar();
 
   const v = f.paso(dt, senal, oreja ? oyo : null);        // sin micrófono, silencio
