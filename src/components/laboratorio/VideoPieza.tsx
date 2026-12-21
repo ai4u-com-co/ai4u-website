@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../../utils/accesibilidad';
+import { reproducirVideo } from '../../utils/reproducirVideo';
 
 interface Props {
   src: string;
@@ -39,7 +40,7 @@ const VideoPieza = ({ src, poster, alt, nombre, ruta }: Props) => {
     const el = ref.current;
     if (!el) return;
     if (visible && !quieto) {
-      el.play().catch(() => setEleccion('pause'));
+      reproducirVideo(el, () => setEleccion('pause'));
     } else {
       el.pause();
     }
