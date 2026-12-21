@@ -33,8 +33,16 @@ describe('laboratorio: experiencias vivas en /laboratorio', () => {
     reglas.find(r => r.source === source)?.headers.find(h => h.key.toLowerCase() === key.toLowerCase())?.value ?? '';
   const conExperiencia = LABORATORIO.filter(p => p.experiencia);
 
-  it('Ojalá ya tiene experiencia viva', () => {
-    expect(conExperiencia.map(p => p.id)).toContain('ojala');
+  it('Ojalá y el Fantasma tienen experiencia viva', () => {
+    expect(conExperiencia.map(p => p.id)).toEqual(expect.arrayContaining(['ojala', 'fantasma-de-tinta']));
+  });
+
+  it('el Fantasma trae los modelos, el WebAssembly y el hilo de los ojos', () => {
+    for (const f of ['ojos_aparte.js', 'mediapipe/vision_wasm_internal.js', 'mediapipe/vision_wasm_internal.wasm', 'mediapipe/LICENSE.txt',
+      'modelos/face_landmarker.task', 'modelos/pose_landmarker_lite.task', 'modelos/gesture_recognizer.task']) {
+      expect(existsSync(publico('/laboratorio/fantasma/' + f)), f).toBe(true);
+    }
+    expect(existsSync(publico('/laboratorio/fantasma/pruebas'))).toBe(false);
   });
 
   it.each(conExperiencia)('$nombre: su página existe, funciona sin barra final y no sale en buscadores', p => {

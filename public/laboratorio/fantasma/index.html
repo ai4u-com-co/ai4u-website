@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- El sitio sirve /laboratorio/fantasma sin barra final: sin esto, «app.js» se buscaría en /laboratorio/ -->
+<base href="/laboratorio/fantasma/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Fantasma de tinta</title>
+<meta name="description" content="Un fantasma de tinta que te mira, te imita y baila con la música, en tu propio navegador.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="capas/cabeza.webp" as="image">
+<style>
+:root { --tinta: #141a2b; --papel: #ffffff; --suave: #4a5168; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--papel); }
+body { font: 400 1rem/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: var(--tinta); -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease-out; touch-action: manipulation; }
+.lista canvas { opacity: 1; }
+main { position: fixed; left: max(3.4vw, 20px, env(safe-area-inset-left)); bottom: max(5vh, 20px, env(safe-area-inset-bottom)); width: min(30vw, 360px); min-width: 230px; display: grid; gap: 14px; }
+h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: 0; }
+.intro { color: var(--suave); max-width: 32ch; }
+.accion { display: grid; gap: 2px; }
+button, a.boton { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; min-height: 44px; min-width: 44px; text-align: left; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+button:hover, a.boton:hover { text-decoration-color: currentColor; }
+button[disabled] { cursor: progress; opacity: .6; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 4px; border-radius: 3px; }
+.principal { font-size: 1.2rem; font-weight: 600; text-decoration: none; padding: 6px 18px 6px 6px; border: 1.5px solid var(--tinta); border-radius: 999px; background: color-mix(in srgb, var(--papel) 80%, transparent); width: max-content; }
+.principal:hover { background: var(--tinta); color: var(--papel); }
+.principal svg { width: 32px; height: 32px; flex: none; }
+.nota { font-size: .88rem; color: var(--suave); max-width: 34ch; }
+#aviso { font-size: .92rem; font-weight: 600; max-width: 36ch; }
+#aviso:empty { display: none; }
+.otras { display: flex; flex-wrap: wrap; column-gap: 22px; }
+#carga { position: fixed; left: 50%; top: 50%; width: 140px; height: 2px; margin-left: -70px; background: color-mix(in srgb, var(--tinta) 15%, transparent); transition: opacity .4s; }
+#carga::after { content: ""; display: block; height: 100%; background: var(--tinta); transform: scaleX(var(--carga, 0)); transform-origin: left; transition: transform .3s; }
+.lista #carga, .fallo #carga { opacity: 0; }
+/* con la cámara encendida, lo que explica ya sobra */
+.mirando .intro, .mirando .nota { display: none; }
+.mirando .principal { font-size: 1rem; padding: 10px 0; border: 0; background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.mirando .principal:hover { color: inherit; }
+.mirando .principal svg { display: none; }
+main > * { transition: opacity .6s; }
+/* sin moverse un rato, se esconden los botones; los avisos se quedan */
+.quieta.mirando main:not(:focus-within) > :not(#aviso) { opacity: 0; pointer-events: none; }
+.quieta.mirando canvas { cursor: none; }
+#muestra { position: fixed; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); width: min(22vw, 220px); border: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent); transform: scaleX(-1); display: none; }
+.prueba #muestra { display: block; }
+#camara-video { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+#elegir { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label.boton { padding: 10px 0; min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+input:focus-visible + label.boton { outline: 2px solid var(--tinta); outline-offset: 4px; }
+[hidden] { display: none !important; }
+#fijo { display: none; }
+.fallo #fijo { display: grid; place-content: center; justify-items: center; gap: 16px; position: fixed; inset: 0; padding: 24px; text-align: center; }
+.fallo #fijo img { max-width: 100%; max-height: 70vh; }
+.fallo main, .fallo canvas { display: none; }
+@media (max-aspect-ratio: 4/5) {
+  main { left: 20px; right: 20px; width: auto; }
+  /* en vertical el texto caería sobre la cola: el fantasma sube mientras está el texto y baja al encender la cámara */
+  canvas { transition: opacity 1.4s ease-out, transform 1.2s ease-in-out; }
+  html:not(.mirando) canvas { transform: translateY(-21%) scale(.84); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 760px) { html:not(.mirando) canvas { transform: translateY(-25%) scale(.64); } }
+@media (max-aspect-ratio: 4/5) and (min-width: 600px) { html:not(.mirando) canvas { transform: translateY(-17%) scale(.84); } }
+@media (max-height: 460px) { .intro, .nota { display: none; } main { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="lienzo" role="img" aria-label="Un fantasma de tinta azul oscuro, con orejas grandes y ojos que brillan como dos luces doradas, flota sobre papel blanco y se deshace en humo"></canvas>
+<div id="carga" aria-hidden="true"></div>
+<video id="camara-video" playsinline muted aria-hidden="true"></video>
+<video id="muestra" playsinline muted loop aria-hidden="true"></video>
+<main>
+  <h1>Fantasma de tinta</h1>
+  <p class="intro">Te mira, te imita y baila con la música.</p>
+  <div class="accion">
+    <button id="camara" class="principal" type="button">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#141a2b"/><circle cx="16" cy="16" r="6.5" fill="#ffc46e"/><circle cx="16" cy="16" r="2.6" fill="#fff8e6"/></svg>
+      <span>Activar la cámara</span>
+    </button>
+    <p class="nota">Para que el fantasma te vea y te imite. La imagen se queda en tu aparato: no se graba ni se envía.</p>
+  </div>
+  <div class="accion">
+    <div class="otras">
+      <button id="oir" type="button">Que escuche la música</button>
+      <button id="pantalla" type="button">Pantalla completa</button>
+      <a class="boton" href="/portafolio#fantasma-de-tinta">Volver a Ai4U</a>
+    </div>
+    <p class="nota">Con el micrófono baila con lo que suene cerca. Tampoco se graba.</p>
+  </div>
+  <span id="elegir-caja" hidden><input id="elegir" type="file" accept="video/*,image/*"><label class="boton" for="elegir">Elegir un video o una foto para la prueba</label></span>
+  <p id="aviso" role="status" aria-live="polite"></p>
+</main>
+<div id="fijo"><img src="portada.webp" alt="El fantasma de tinta, quieto"><p>Este navegador no puede mover al fantasma. Ábrelo en uno más reciente.</p></div>
+<noscript><p style="position:fixed;inset:auto 24px 24px">Para ver al fantasma hace falta JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
