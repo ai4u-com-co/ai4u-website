@@ -52,12 +52,13 @@ const Portfolio = () => {
         <h2 className="a4-h-sm a4-lab-title" id="laboratorio">Piezas en vivo</h2>
         <p className="a4-lab-lead">
           Fuera de las empresas también exploramos imágenes que reaccionan en tiempo real a la música, a la cámara y a quien
-          las mira. Las hacemos en TouchDesigner.
+          las mira. Las hacemos en TouchDesigner. Aquí ves un video de cada una: entra para activar tu cámara o tu música y
+          que te responda.
         </p>
         <div className="a4-lab">
           {LABORATORIO.map(p => (
             <article className="a4-lab-pieza" key={p.id} id={p.id}>
-              <VideoPieza src={p.video} poster={p.poster} alt={p.alt} nombre={p.nombre} />
+              <VideoPieza src={p.video} poster={p.poster} alt={p.alt} nombre={p.nombre} ruta={p.experiencia?.ruta} />
               <div className="a4-lab-texto">
                 <h3 className="a4-sub">{p.nombre}</h3>
                 <p className="a4-lab-bajada">{p.bajada}</p>

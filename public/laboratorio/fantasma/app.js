@@ -54,9 +54,9 @@ function errorCamara(err) {
   const textos = {
     NotAllowedError: 'Falta el permiso de la cámara. Dale permiso a esta página en los ajustes del navegador y toca otra vez.',
     SecurityError: 'Falta el permiso de la cámara. Dale permiso a esta página en los ajustes del navegador y toca otra vez.',
-    NotFoundError: 'Este aparato no tiene cámara. El fantasma sigue aquí: puedes ponerle música.',
-    OverconstrainedError: 'Este aparato no tiene una cámara que sirva. El fantasma sigue aquí: puedes ponerle música.',
-    NotReadableError: 'Otra aplicación está usando la cámara. Ciérrala y toca otra vez.',
+    NotFoundError: 'Este aparato no tiene cámara. El fantasma sigue aquí: toca «Que escuche la música» y baila.',
+    OverconstrainedError: 'Este aparato no tiene una cámara que sirva. El fantasma sigue aquí: toca «Que escuche la música» y baila.',
+    NotReadableError: 'Otra aplicación está usando la cámara. Ciérrala y toca otra vez. Mientras tanto, puede bailar con la música que suene cerca.',
     NotSupportedError: 'Este navegador no deja usar la cámara. Abre el enlace en Chrome, Safari o Firefox.',
     Carga: 'No se pudieron cargar los ojos del fantasma. Revisa la conexión y toca otra vez.',
   };

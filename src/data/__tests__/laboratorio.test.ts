@@ -64,6 +64,12 @@ describe('laboratorio: experiencias vivas en /laboratorio', () => {
     }
   });
 
+  it('el Fantasma responde solo al micrófono: no trae ni pide canciones', () => {
+    const html = readFileSync(publico('/laboratorio/fantasma/index.html'), 'utf8');
+    expect(html).toContain('id="oir"');
+    expect(html).not.toMatch(/<audio|accept="audio/);
+  });
+
   it('la regla general del sitio no se aplica a /laboratorio y el laboratorio tiene la suya', () => {
     expect(reglas.some(r => r.source === '/((?!assets/|fonts/|laboratorio/).*)')).toBe(true);
     const csp = cabecera('/laboratorio/(.*)', 'Content-Security-Policy');

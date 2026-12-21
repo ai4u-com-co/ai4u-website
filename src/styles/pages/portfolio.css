@@ -15,6 +15,11 @@
 .a4-lab-pieza { display: grid; gap: 19px; align-content: start; min-width: 0; }
 .a4-lab-media { position: relative; margin: 0; border-radius: 10px; overflow: hidden; background: var(--a4-paper); aspect-ratio: 4 / 3; }
 .a4-lab-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* El video entero lleva a la pieza viva; la etiqueta aclara que lo que se ve es una muestra */
+.a4-lab-abrir { display: block; height: 100%; color: inherit; text-decoration: none; }
+.a4-lab-abrir:focus-visible { outline: 3px solid var(--a4-ink); outline-offset: -3px; border-radius: 10px; }
+.a4-lab-muestra { position: absolute; left: 12px; top: 12px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 6px; background: var(--a4-canvas); color: var(--a4-ink); font-size: 15px; line-height: 1.3; }
+.a4-lab-abrir:hover .a4-lab-muestra { background: var(--a4-ink); color: var(--a4-canvas); }
 .a4-lab-play { position: absolute; right: 12px; bottom: 12px; background: var(--a4-canvas); }
 .a4-lab-play:hover { background: var(--a4-ink); color: var(--a4-canvas); }
 .a4-lab-texto { display: grid; gap: 12px; align-content: start; }
