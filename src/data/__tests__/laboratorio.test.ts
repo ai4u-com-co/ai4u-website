@@ -64,6 +64,11 @@ describe('laboratorio: experiencias vivas en /laboratorio', () => {
     }
   });
 
+  it.each(conExperiencia)('$nombre: se puede poner una canción propia, sin micrófono', p => {
+    const html = readFileSync(publico(p.experiencia!.ruta + '/index.html'), 'utf8');
+    expect(html).toMatch(/<input id="archivo" type="file" accept="audio\/\*">/);
+  });
+
   it('la regla general del sitio no se aplica a /laboratorio y el laboratorio tiene la suya', () => {
     expect(reglas.some(r => r.source === '/((?!assets/|fonts/|laboratorio/).*)')).toBe(true);
     const csp = cabecera('/laboratorio/(.*)', 'Content-Security-Policy');

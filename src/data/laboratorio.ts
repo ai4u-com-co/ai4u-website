@@ -55,7 +55,7 @@ export const LABORATORIO: PiezaLab[] = [
     poster: '/assets/portafolio/fantasma-de-tinta.webp',
     experiencia: {
       ruta: '/laboratorio/fantasma',
-      permisos: 'Te pedirá la cámara para mirarte e imitarte y, si quieres, el micrófono para bailar. La imagen no sale de tu aparato.',
+      permisos: 'Te pedirá la cámara para mirarte e imitarte y, si quieres, el micrófono para bailar. También puedes ponerle una canción tuya. La imagen no sale de tu aparato.',
     },
     alt: 'Criatura de humo de tinta azul sobre fondo blanco, con orejas grandes y ojos de luz dorada. Aparece desde el humo, guiña un ojo, ladea la cabeza, levanta las manos y se acerca.',
   },
