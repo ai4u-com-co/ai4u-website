@@ -1,0 +1,22 @@
+/* Demostración del chat en /dashboards. Prefijo a4-demo- */
+.a4-demo { display: grid; gap: 18px; min-width: 0; }
+.a4-demo-preguntas { display: flex; flex-wrap: wrap; gap: 10px; }
+.a4-demo-preguntas .a4-pill { text-align: start; background: var(--a4-paper); }
+.a4-demo-preguntas .a4-pill:hover, .a4-demo-preguntas .a4-pill[aria-pressed='true'] { background: var(--a4-ink); color: var(--a4-canvas); }
+.a4-demo-chat { display: grid; gap: 12px; padding: clamp(14px, 2vw, 26px); background: var(--a4-paper); border: 1px solid var(--a4-ash); border-radius: 10px; min-width: 0; }
+.a4-demo-msg { padding: 12px 16px; border-radius: 10px; font-size: 16px; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+.a4-demo-msg.yo { justify-self: end; max-width: 88%; background: var(--a4-ink); color: var(--a4-canvas); }
+.a4-demo-msg.ia { justify-self: start; width: min(100%, 620px); box-sizing: border-box; border: 1px solid var(--a4-ash); display: grid; gap: 14px; }
+.a4-demo-pasos { list-style: none; margin: 0; padding: 0; font-size: 14px; color: #55554f; }
+.a4-demo-pasos li::before { content: '✓ ' / ''; }
+.a4-demo table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.a4-demo th, .a4-demo td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--a4-ash); text-align: start; font-weight: 400; font-variant-numeric: tabular-nums; }
+.a4-demo thead th { font-weight: 600; }
+.a4-demo-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 480px) {
+  .a4-demo-chat { padding: 10px; }
+  .a4-demo-msg.ia { padding: 12px; }
+  .a4-demo table { font-size: 14px; }
+  .a4-demo th, .a4-demo td { padding-inline-end: 6px; overflow-wrap: normal; white-space: nowrap; }
+  .a4-demo th[scope='row'] { white-space: normal; }
+}

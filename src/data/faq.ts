@@ -31,7 +31,7 @@ export const FAQ: FaqItem[] = [
     id: 'chat-con-tu-empresa',
     question: '¿Qué es «Chatea con tu empresa»?',
     answer:
-      'Es un chat conectado a tus bases de datos y a tu sistema de gestión. Le hablas como a una persona y consulta y actúa sobre tus datos en tiempo real, sin pedirle nada a nadie ni esperar un reporte. Las respuestas salen de los datos de tu empresa.',
+      'Es un chat conectado a tus bases de datos y a tu sistema de gestión. Le preguntas como a una persona y consulta tus datos en tiempo real, sin pedirle nada a nadie ni esperar un reporte. Solo consulta: no cambia nada en tu sistema. Las respuestas salen de los datos de tu empresa.',
   },
   {
     id: 'reemplaza-a-mi-equipo',

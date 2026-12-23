@@ -164,7 +164,7 @@
       },
       {
         "titulo": "Datos reales",
-        "texto": "Las respuestas salen de los datos de tu empresa. No son un ejemplo. Los dashboards leen directamente de los sistemas que ya usas."
+        "texto": "En esta página hay una demostración con datos inventados. En tu empresa, las respuestas salen de tus propios datos. El chat solo consulta: no cambia nada. Los dashboards leen directamente de los sistemas que ya usas."
       },
       {
         "titulo": "Qué puedes ver",
