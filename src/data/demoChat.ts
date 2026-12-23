@@ -13,7 +13,7 @@ export interface RespuestaDemo {
 }
 
 const suma = (filas: FilaDemo[]) => filas.reduce((s, f) => s + f.valor, 0);
-export const pesos = (n: number) => `$ ${Math.round(n).toLocaleString('es-CO')}`;
+export const pesos = (n: number) => `$\u00a0${Math.round(n).toLocaleString('es-CO')}`;
 export const formatear = (n: number, f: RespuestaDemo['formato']) =>
   f === 'pesos' ? pesos(n) : `${n.toLocaleString('es-CO')} ${f === 'dias' ? (n === 1 ? 'día' : 'días') : 'unidades'}`;
 

@@ -13,3 +13,10 @@
 .a4-demo th, .a4-demo td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--a4-ash); text-align: start; font-weight: 400; font-variant-numeric: tabular-nums; }
 .a4-demo thead th { font-weight: 600; }
 .a4-demo-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 480px) {
+  .a4-demo-chat { padding: 10px; }
+  .a4-demo-msg.ia { padding: 12px; }
+  .a4-demo table { font-size: 14px; }
+  .a4-demo th, .a4-demo td { padding-inline-end: 6px; overflow-wrap: normal; white-space: nowrap; }
+  .a4-demo th[scope='row'] { white-space: normal; }
+}

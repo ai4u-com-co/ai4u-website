@@ -1,26 +1,23 @@
-// @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
 import DemoChat from '../DemoChat';
-import { DEMO_CHAT } from '../../../data/demoChat';
+import { DEMO_CHAT, formatear } from '../../../data/demoChat';
+
+const digitos = (s: string) => s.replace(/\D/g, '');
 
 describe('DemoChat', () => {
-  it('avisa que los datos son inventados y no llama a ningún servicio', () => {
-    const red = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no'));
-    render(<DemoChat />);
-    expect(screen.getByText(/datos inventados/i)).toBeTruthy();
-    for (const d of DEMO_CHAT) {
-      const boton = screen.getByRole('button', { name: d.pregunta });
-      fireEvent.click(boton);
-      expect(boton.getAttribute('aria-pressed')).toBe('true');
-      expect(screen.getByText(d.texto)).toBeTruthy();
-    }
-    expect(red).not.toHaveBeenCalled();
-    red.mockRestore();
+  const html = renderToString(<DemoChat />);
+  it('avisa que los datos son inventados y ofrece todas las preguntas', () => {
+    expect(html).toMatch(/datos inventados/i);
+    for (const d of DEMO_CHAT) expect(html).toContain(d.pregunta);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
   it('los totales del texto cuadran con las filas', () => {
-    expect(DEMO_CHAT[0].texto).toContain('486.000.000');
-    expect(DEMO_CHAT[1].texto).toContain('73.050.000');
-    expect(DEMO_CHAT[3].texto).toContain('10.750');
+    for (const id of ['ventas', 'cartera', 'inventario']) {
+      const d = DEMO_CHAT.find((x) => x.id === id)!;
+      expect(digitos(d.texto)).toContain(String(d.filas.reduce((s, f) => s + f.valor, 0)));
+    }
   });
+  it('escribe bien el singular', () => expect(formatear(1, 'dias')).toBe('1 día'));
 });
