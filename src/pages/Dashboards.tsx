@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/shared/ui/atoms';
+import DemoChat from '../components/dashboards/DemoChat';
 import { getRelatedLinks } from '../data/internalLinkingStrategy';
 import { ROUTES, APP_CONFIG } from '../utils/constants';
 import { scrollToTop } from '../utils/helpers';
@@ -20,14 +21,6 @@ const VISTAS = [
 const ADEMAS = [
   { n: '01', name: 'Alertas', desc: 'Te avisan cuando una cifra se sale de lo normal, para que alguien actúe a tiempo.' },
   { n: '02', name: 'Asistente del dashboard', desc: 'Un copiloto dentro del panel, siempre con el estado real de tu operación.' },
-];
-
-// Preguntas de ejemplo, sin cifras: el chat responde con los datos de cada empresa.
-const PREGUNTAS = [
-  '¿Cuánto vendimos este mes, por vendedor?',
-  '¿Qué clientes tienen la cartera más vencida?',
-  '¿Qué órdenes de producción van atrasadas?',
-  '¿Cuánto inventario tenemos de este artículo?',
 ];
 
 const Rows: React.FC<{ items: { n: string; name: string; desc: string }[] }> = ({ items }) => (
@@ -62,11 +55,9 @@ const Dashboards: React.FC = () => {
         <div className="a4-card wide" style={{ gap: 22 }}>
           <p className="a4-cap">Lo más poderoso</p>
           <h2 className="a4-h-lg" id="chat" style={{ maxWidth: '16ch' }}>Chatea con tu empresa</h2>
-          <p style={{ maxWidth: '60ch' }}>Un chat conectado a tus bases de datos y a tu sistema de gestión. Le hablas como a una persona y consulta y actúa sobre tus datos en tiempo real, sin pedirle nada a nadie ni esperar un reporte.</p>
-          <ul className="a4-prompts" aria-label="Ejemplos de preguntas">
-            {PREGUNTAS.map((q) => <li key={q}>{q}</li>)}
-          </ul>
-          <p className="a4-note">Las respuestas salen de los datos de tu empresa, no de un ejemplo.</p>
+          <p style={{ maxWidth: '60ch' }}>Un chat conectado a tus bases de datos y a tu sistema de gestión. Le preguntas como a una persona y consulta tus datos en tiempo real, sin pedirle nada a nadie ni esperar un reporte. Solo consulta: no cambia nada en tu sistema.</p>
+          <DemoChat />
+          <p className="a4-note">En tu empresa, las respuestas salen de tus propios datos.</p>
         </div>
       </section>
 
